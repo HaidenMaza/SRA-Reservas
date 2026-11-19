@@ -1,0 +1,53 @@
+import sys, os, unittest
+from datetime import date, time
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from reservas import reservar, ErrorDeContrato
+
+HOY = date(2026, 12, 3)
+
+
+def sistema():
+    return {"hoy": HOY,
+            "recursos": {"A-101", "A-102", "LAB-1"},
+            "solicitantes": {"haiden.maza", "juan.roman"},
+            "reservas": [{"recurso": "A-101", "solicitante": "juan.roman",
+                          "fecha": date(2026, 12, 7),
+                          "inicio": time(10), "fin": time(12)}]}
+
+
+class TestReservas(unittest.TestCase):
+    F = date(2026, 12, 7)
+
+    def test_cp1_reserva_valida(self):
+        s = sistema(); reservar(s, "A-102", "haiden.maza", self.F, time(10), time(12))
+        self.assertEqual(len(s["reservas"]), 2)
+
+    def test_cp2_contigua(self):
+        s = sistema(); reservar(s, "A-101", "haiden.maza", self.F, time(12), time(14))
+        self.assertEqual(len(s["reservas"]), 2)
+
+    def test_cp3_solapada(self):
+        s = sistema()
+        with self.assertRaises(ErrorDeContrato):
+            reservar(s, "A-101", "haiden.maza", self.F, time(11), time(13))
+        self.assertEqual(len(s["reservas"]), 1)
+
+    def test_cp4_recurso_inexistente(self):
+        with self.assertRaises(ErrorDeContrato):
+            reservar(sistema(), "X-999", "haiden.maza", self.F, time(8), time(9))
+
+    def test_cp5_solicitante_desconocido(self):
+        with self.assertRaises(ErrorDeContrato):
+            reservar(sistema(), "A-102", "anonimo", self.F, time(8), time(9))
+
+    def test_cp6_fecha_pasada(self):
+        with self.assertRaises(ErrorDeContrato):
+            reservar(sistema(), "A-102", "haiden.maza", date(2026, 12, 1), time(8), time(9))
+
+    def test_cp7_fuera_de_horario(self):
+        with self.assertRaises(ErrorDeContrato):
+            reservar(sistema(), "A-102", "haiden.maza", self.F, time(20), time(22))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
