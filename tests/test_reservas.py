@@ -1,7 +1,7 @@
 import sys, os, unittest
 from datetime import date, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from reservas import reservar, ErrorDeContrato
+from reservas import reservar, cancelar, ErrorDeContrato
 
 HOY = date(2026, 12, 3)
 
@@ -47,6 +47,25 @@ class TestReservas(unittest.TestCase):
     def test_cp7_fuera_de_horario(self):
         with self.assertRaises(ErrorDeContrato):
             reservar(sistema(), "A-102", "haiden.maza", self.F, time(20), time(22))
+
+    def test_cp8_cancelar_valida(self):
+        s = sistema(); cancelar(s, "A-101", "juan.roman", self.F, time(10))
+        self.assertEqual(len(s["reservas"]), 0)
+
+    def test_cp9_cancelar_inexistente(self):
+        with self.assertRaises(ErrorDeContrato):
+            cancelar(sistema(), "A-101", "juan.roman", self.F, time(15))
+
+    def test_cp10_cancelar_no_titular(self):
+        s = sistema()
+        with self.assertRaises(ErrorDeContrato):
+            cancelar(s, "A-101", "haiden.maza", self.F, time(10))
+        self.assertEqual(len(s["reservas"]), 1)
+
+    def test_cp11_liberar_y_reservar(self):
+        s = sistema(); cancelar(s, "A-101", "juan.roman", self.F, time(10))
+        reservar(s, "A-101", "haiden.maza", self.F, time(10), time(12))
+        self.assertEqual(s["reservas"][0]["solicitante"], "haiden.maza")
 
 
 if __name__ == "__main__":

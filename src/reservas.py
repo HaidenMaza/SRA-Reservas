@@ -2,7 +2,7 @@
 import json, os
 from datetime import date, time
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 RUTA_CFG = os.path.join(os.path.dirname(__file__), "..", "config", "horario.json")
 
 
@@ -52,3 +52,22 @@ def reservar(sistema, recurso, solicitante, fecha, inicio, fin):
     assert sistema["reservas"][:-1] == antes, "POST3"
     invariante(sistema)
     return nueva
+
+
+def cancelar(sistema, recurso, solicitante, fecha, inicio):
+    """CR-001: cancela una reserva existente (solo su titular)."""
+    objetivo = None
+    for r in sistema["reservas"]:
+        if r["recurso"] == recurso and r["fecha"] == fecha and r["inicio"] == inicio:
+            objetivo = r
+    if objetivo is None:
+        raise ErrorDeContrato("PRE7: la reserva no existe")
+    if objetivo["solicitante"] != solicitante:
+        raise ErrorDeContrato("PRE8: solo el titular puede cancelar")
+    antes = list(sistema["reservas"])
+    sistema["reservas"].remove(objetivo)
+    assert len(sistema["reservas"]) == len(antes) - 1, "POST4"
+    assert objetivo not in sistema["reservas"], "POST5"
+    assert all(r in antes for r in sistema["reservas"]), "POST6"
+    invariante(sistema)
+    return objetivo
