@@ -72,7 +72,17 @@ def cancelar(sistema, recurso, solicitante, fecha, inicio):
     invariante(sistema)
     return objetivo
 
-def listar_reservas(sistema):
-    """RF-06: devuelve las reservas activas ordenadas por fecha e inicio."""
+def listar_reservas(sistema, recurso=None, fecha=None):
+    """RF-06: consulta reservas activas con filtro opcional por recurso y fecha."""
+    if recurso is not None and recurso not in sistema["recursos"]:
+        raise ErrorDeContrato("PRE9: recurso inexistente en consulta")
+    antes = list(sistema["reservas"])
+    resultado = [
+        r for r in sistema["reservas"]
+        if (recurso is None or r["recurso"] == recurso)
+        and (fecha is None or r["fecha"] == fecha)
+    ]
+    resultado.sort(key=lambda r: (r["fecha"], r["inicio"]))
+    assert sistema["reservas"] == antes, "POST7"
     invariante(sistema)
-    return sorted(sistema["reservas"], key=lambda r: (r["fecha"], r["inicio"]))
+    return resultado
