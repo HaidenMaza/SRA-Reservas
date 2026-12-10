@@ -5,3 +5,4 @@
 - RF-04 El horario institucional se define en config/horario.json (07:00-21:00).
 - RNF-01 Todo rechazo deja el sistema sin cambios.
 - RF-05 (CR-001) El titular puede cancelar su reserva; el horario queda libre.
+- RF-06: El sistema debe permitir consultar las reservas activas filtrando opcionalmente por recurso y fecha.
