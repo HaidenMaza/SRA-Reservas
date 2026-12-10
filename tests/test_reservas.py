@@ -1,7 +1,7 @@
 import sys, os, unittest
 from datetime import date, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from reservas import reservar, cancelar, ErrorDeContrato
+from reservas import reservar, cancelar, listar_reservas, ErrorDeContrato
 
 HOY = date(2026, 12, 3)
 
@@ -66,6 +66,22 @@ class TestReservas(unittest.TestCase):
         s = sistema(); cancelar(s, "A-101", "juan.roman", self.F, time(10))
         reservar(s, "A-101", "haiden.maza", self.F, time(10), time(12))
         self.assertEqual(s["reservas"][0]["solicitante"], "haiden.maza")
+
+    def test_cp12_listar_todas(self):
+        s = sistema(); reservar(s, "A-102", "haiden.maza", self.F, time(8), time(9))
+        res = listar_reservas(s)
+        self.assertEqual(len(res), 2)
+        self.assertEqual(res[0]["inicio"], time(8))
+
+    def test_cp13_listar_con_filtros(self):
+        s = sistema(); reservar(s, "A-102", "haiden.maza", self.F, time(8), time(9))
+        res = listar_reservas(s, recurso="A-101", fecha=self.F)
+        self.assertEqual(len(res), 1)
+        self.assertEqual(res[0]["solicitante"], "juan.roman")
+
+    def test_cp14_listar_recurso_inexistente(self):
+        with self.assertRaises(ErrorDeContrato):
+            listar_reservas(sistema(), recurso="X-999")
 
 
 if __name__ == "__main__":
