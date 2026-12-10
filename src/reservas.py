@@ -2,7 +2,7 @@
 import json, os
 from datetime import date, time
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 RUTA_CFG = os.path.join(os.path.dirname(__file__), "..", "config", "horario.json")
 
 
@@ -71,3 +71,18 @@ def cancelar(sistema, recurso, solicitante, fecha, inicio):
     assert all(r in antes for r in sistema["reservas"]), "POST6"
     invariante(sistema)
     return objetivo
+
+def listar_reservas(sistema, recurso=None, fecha=None):
+    """RF-06: consulta reservas activas con filtro opcional por recurso y fecha."""
+    if recurso is not None and recurso not in sistema["recursos"]:
+        raise ErrorDeContrato("PRE9: recurso inexistente en consulta")
+    antes = list(sistema["reservas"])
+    resultado = [
+        r for r in sistema["reservas"]
+        if (recurso is None or r["recurso"] == recurso)
+        and (fecha is None or r["fecha"] == fecha)
+    ]
+    resultado.sort(key=lambda r: (r["fecha"], r["inicio"]))
+    assert sistema["reservas"] == antes, "POST7"
+    invariante(sistema)
+    return resultado
