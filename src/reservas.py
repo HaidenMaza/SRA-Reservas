@@ -2,7 +2,7 @@
 import json, os
 from datetime import date, time
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 RUTA_CFG = os.path.join(os.path.dirname(__file__), "..", "config", "horario.json")
 
 
@@ -71,3 +71,8 @@ def cancelar(sistema, recurso, solicitante, fecha, inicio):
     assert all(r in antes for r in sistema["reservas"]), "POST6"
     invariante(sistema)
     return objetivo
+
+def listar_reservas(sistema):
+    """RF-06: devuelve las reservas activas ordenadas por fecha e inicio."""
+    invariante(sistema)
+    return sorted(sistema["reservas"], key=lambda r: (r["fecha"], r["inicio"]))
